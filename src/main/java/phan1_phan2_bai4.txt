@@ -1,0 +1,83 @@
+1. Input/Output
+Input:
+- Du lieu form Dang ky gui len DTO gom 3 truong:
+  + username: Ten dang nhap
+  + password: Mat khau
+  + confirmPassword: Mat khau nhap lai
+Output:
+- Hop le:
+  + He thong cho phep tiep tuc xu ly dang ky
+- Khong hop le:
+  + Tra ve thong bao loi "password va confirmPassword phai giong nhau"
+  + Khong duoc de server bi sap do NullPointerException khi password hoac confirmPassword la null
+
+2. Giai phap 1 - Xu ly thu cong trong Controller/Service
+Mo ta:
+- Sau khi nhan DTO, Controller hoac Service dung if-else de so sanh password va confirmPassword.
+- Nen dung Objects.equals(password, confirmPassword) thay vi password.equals(confirmPassword) de tranh NullPointerException.
+Vi du y tuong:
+- if (!Objects.equals(dto.getPassword(), dto.getConfirmPassword())) {
+      bao loi;
+  }
+
+Uu diem:
+- De hieu, de lam, phu hop khi bai toan nho
+- Khong can tao annotation hay validator rieng
+Nhuoc diem:
+- Logic validate bi dat trong Controller/Service, de lap lai o nhieu noi
+- Cang nhieu form, code if-else cang roi
+- Tron lan business flow voi validation
+
+3. Giai phap 2 - Custom Validation o cap do Class
+Mo ta:
+- Tao annotation class-level, vi du @FieldMatch(first = "password", second = "confirmPassword").
+- Gan annotation len DTO dang ky.
+- Viet class validator de nhan object DTO, lay gia tri 2 truong password va confirmPassword tu object, roi so sanh.
+- Trong validator, dung Objects.equals(value1, value2) de tranh NullPointerException.
+
+Vi du y tuong:
+- @FieldMatch(first = "password", second = "confirmPassword", message = "Mat khau xac nhan khong khop")
+  public class RegisterRequest { ... }
+
+Uu diem:
+- Dung ban chat cross-field validation
+- Co the tai su dung cho form doi mat khau, dat lai mat khau, tao tai khoan...
+- DTO tu mo ta duoc rang buoc cua chinh no
+Nhuoc diem:
+- Can them annotation, validator va co che goi validator
+- So luong file ban dau nhieu hon cach if-else
+
+PHAN 2 - SO SANH VA LUA CHON
+Bang so sanh:
+Tieu chi: So luong boilerplate code
+- Giai phap 1 - Controller/Service if-else:
+  It file hon luc ban dau, code viet nhanh cho 1 man hinh
+- Giai phap 2 - Class-Level Annotation:
+  Ban dau nhieu file hon vi can annotation + validator, nhung ve sau giam lap code
+
+Tieu chi: Kha nang tai su dung cho form doi mat khau khac
+- Giai phap 1 - Controller/Service if-else:
+  Thap, moi form lai phai viet lai logic so sanh
+- Giai phap 2 - Class-Level Annotation:
+  Cao, chi can gan annotation cho DTO moi va cau hinh ten 2 truong
+
+Tieu chi: Separation of Concerns
+- Giai phap 1 - Controller/Service if-else:
+  Chua tot, validation nam chung voi xu ly request/business flow
+- Giai phap 2 - Class-Level Annotation:
+  Tot hon, validation duoc tach rieng thanh annotation + validator
+
+Ket luan lua chon:
+- Giai phap tot nhat la Custom Validation o cap do Class.
+- Ly do:
+  + Dung voi ban chat bai toan cross-field validation
+  + Tai su dung tot cho cac form co 2 truong can so sanh
+  + Giup code sach hon, tach biet validation va xu ly nghiep vu
+  + Co the mo rong thanh mot co che validation chung cho nhieu DTO
+
+Huong trien khai duoc chon cho phan code:
+- Tao DTO RegisterRequest
+- Tao annotation @FieldMatch gan tren dau class DTO
+- Tao FieldMatchValidator dung reflection de doc 2 field password va confirmPassword tu object
+- Dung Objects.equals(firstValue, secondValue) de tranh NullPointerException khi gia tri null
+- Goi validator trong luong xu ly dang ky va tra thong bao loi neu khong khop
